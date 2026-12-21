@@ -17,7 +17,10 @@
         "build:renderer": "node build.js",
         "build:web": "cd pickleglass_web && npm run build && cd ..",
         "build:all": "npm run build:renderer && npm run build:web",
-        "watch:renderer": "node build.js --watch"
+        "watch:renderer": "node build.js --watch",
+        "test": "node --test tests/*.test.cjs",
+        "sign:mac:local": "node scripts/sign-local-macos.cjs",
+        "package:mac:arm64:local": "npm run build:all && electron-builder --mac --arm64 --dir --publish never -c.mac.identity=null && npm run sign:mac:local"
     },
     "keywords": [
         "glass",

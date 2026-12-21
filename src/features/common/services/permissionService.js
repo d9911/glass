@@ -41,6 +41,12 @@ class PermissionService {
     }
   }
 
+  async checkPermissionsCompleted() {
+    // Recheck OS state; a stored acknowledgement cannot grant capture access.
+    const permissions = await this.checkSystemPermissions();
+    return !permissions.needsSetup;
+  }
+
   async requestMicrophonePermission() {
     if (process.platform !== 'darwin') {
       return { success: true };
@@ -72,6 +78,10 @@ class PermissionService {
       return { success: false, error: 'Not supported on this platform' };
     }
 
+    if (section !== 'screen-recording') {
+      return { success: false, error: 'Unknown permission settings section' };
+    }
+
     try {
       if (section === 'screen-recording') {
         try {
@@ -85,7 +95,7 @@ class PermissionService {
           console.log('[Permissions] Screen capture request triggered (expected to fail):', captureError.message);
         }
         
-        // await shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture');
+        await shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture');
       }
       return { success: true };
     } catch (error) {

@@ -58,6 +58,21 @@ npm start
 run `npm ci --prefix pickleglass_web` and `npx electron-builder install-app-deps` before starting.
 No build output or database needs to be copied into the repository.
 
+For a local Apple Silicon app bundle (no publishing):
+
+```bash
+npm run package:mac:arm64:local
+open dist/mac-arm64/Glass.app
+```
+
+This command applies and verifies an ad-hoc development signature; it does not notarize the app.
+Grant screen/audio permissions to the exact copy of Glass you launch. The permission button opens
+macOS Privacy & Security → Screen & System Audio Recording; access still requires your confirmation.
+`npm test` checks the permission service and its IPC contract. Local AI providers are under
+“Enter Your API Key” → “Ollama (Local)” / “Whisper (Local)”; these do not use a cloud API key.
+The historical Pickle free-key endpoint returned HTTP 404 during verification; signing in does not
+confirm that a usable model key was issued.
+
 ## Highlights
 
 

@@ -77,7 +77,7 @@ function setupProtocolHandling() {
 
     // Handle protocol URLs on Windows/Linux
     app.on('second-instance', (event, commandLine, workingDirectory) => {
-        console.log('[Protocol] Second instance command line:', commandLine);
+        console.log('[Protocol] Second instance received');
         
         focusMainWindow();
         
@@ -104,21 +104,21 @@ function setupProtocolHandling() {
         }
         
         if (protocolUrl) {
-            console.log('[Protocol] Valid URL found from second instance:', protocolUrl);
+            console.log('[Protocol] Valid deep link found from second instance');
             handleCustomUrl(protocolUrl);
         } else {
             console.log('[Protocol] No valid protocol URL found in command line arguments');
-            console.log('[Protocol] Command line args:', commandLine);
+            console.log('[Protocol] Command line did not contain a supported deep link');
         }
     });
 
     // Handle protocol URLs on macOS
     app.on('open-url', (event, url) => {
         event.preventDefault();
-        console.log('[Protocol] Received URL via open-url:', url);
+        console.log('[Protocol] Received deep link via open-url');
         
         if (!url || !url.startsWith('pickleglass://')) {
-            console.warn('[Protocol] Invalid URL format:', url);
+            console.warn('[Protocol] Invalid deep link format');
             return;
         }
 
@@ -163,14 +163,14 @@ if (process.platform === 'win32') {
             const cleanUrl = arg.replace(/[\\₩]/g, '');
             
             if (!cleanUrl.includes(':') || cleanUrl.indexOf('://') === cleanUrl.lastIndexOf(':')) {
-                console.log('[Protocol] Found protocol URL in initial arguments:', cleanUrl);
+                console.log('[Protocol] Found deep link in initial arguments');
                 pendingDeepLinkUrl = cleanUrl;
                 break;
             }
         }
     }
     
-    console.log('[Protocol] Initial process.argv:', process.argv);
+    console.log('[Protocol] Initial arguments checked');
 }
 
 const gotTheLock = app.requestSingleInstanceLock();
@@ -250,7 +250,7 @@ app.whenReady().then(async () => {
 
     // Process any pending deep link after everything is initialized
     if (pendingDeepLinkUrl) {
-        console.log('[Protocol] Processing pending URL:', pendingDeepLinkUrl);
+        console.log('[Protocol] Processing pending deep link');
         handleCustomUrl(pendingDeepLinkUrl);
         pendingDeepLinkUrl = null;
     }
@@ -461,11 +461,11 @@ function setupWebDataHandlers() {
 
 async function handleCustomUrl(url) {
     try {
-        console.log('[Custom URL] Processing URL:', url);
+        console.log('[Custom URL] Processing deep link');
         
         // Validate and clean URL
         if (!url || typeof url !== 'string' || !url.startsWith('pickleglass://')) {
-            console.error('[Custom URL] Invalid URL format:', url);
+            console.error('[Custom URL] Invalid deep link format');
             return;
         }
         
@@ -474,7 +474,7 @@ async function handleCustomUrl(url) {
         
         // Additional validation
         if (cleanUrl !== url) {
-            console.log('[Custom URL] Cleaned URL from:', url, 'to:', cleanUrl);
+            console.log('[Custom URL] Normalized deep link');
             url = cleanUrl;
         }
         
@@ -482,7 +482,7 @@ async function handleCustomUrl(url) {
         const action = urlObj.hostname;
         const params = Object.fromEntries(urlObj.searchParams);
         
-        console.log('[Custom URL] Action:', action, 'Params:', params);
+        console.log('[Custom URL] Parsed deep link');
 
         switch (action) {
             case 'login':
@@ -500,13 +500,13 @@ async function handleCustomUrl(url) {
                     header.focus();
                     
                     const targetUrl = `http://localhost:${WEB_PORT}/${action}`;
-                    console.log(`[Custom URL] Navigating webview to: ${targetUrl}`);
+                    console.log('[Custom URL] Navigating webview');
                     header.webContents.loadURL(targetUrl);
                 }
         }
 
     } catch (error) {
-        console.error('[Custom URL] Error parsing URL:', error);
+        console.error('[Custom URL] Could not parse deep link');
     }
 }
 
@@ -577,7 +577,7 @@ async function handleFirebaseAuthCallback(params) {
 }
 
 function handlePersonalizeFromUrl(params) {
-    console.log('[Custom URL] Personalize params:', params);
+    console.log('[Custom URL] Personalize request received');
     
     const { windowPool } = require('./window/windowManager.js');
     const header = windowPool.get('header');
@@ -587,7 +587,7 @@ function handlePersonalizeFromUrl(params) {
         header.focus();
         
         const personalizeUrl = `http://localhost:${WEB_PORT}/settings`;
-        console.log(`[Custom URL] Navigating to personalize page: ${personalizeUrl}`);
+        console.log('[Custom URL] Navigating to personalize page');
         header.webContents.loadURL(personalizeUrl);
         
         BrowserWindow.getAllWindows().forEach(win => {
